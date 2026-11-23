@@ -7,15 +7,30 @@ echo        MENYALAKAN SEMUA SERVICE KEMANG HEALTH
 echo ========================================================
 echo.
 
-:: 1. Jalankan Mailpit di jendela command baru
-echo [1/2] Menjalankan Mailpit Server (SMTP: 1025, Web UI: 8025)...
+:: 1. Cek & Jalankan MySQL jika belum aktif
+echo [1/3] Memeriksa MySQL Database Server...
+tasklist /FI "IMAGENAME eq mysqld.exe" 2>NUL | find /I /N "mysqld.exe">NUL
+if "%ERRORLEVEL%"=="0" (
+    echo       MySQL sudah aktif.
+) else (
+    echo       Menjalankan MySQL...
+    if exist "C:\xampp\mysql\bin\mysqld.exe" (
+        start "" /B "C:\xampp\mysql\bin\mysqld.exe" --defaults-file="C:\xampp\mysql\bin\my.ini"
+        timeout /t 2 /nobreak >nul
+    ) else (
+        echo [!] Peringatan: mysqld.exe tidak ditemukan di C:\xampp. Pastikan MySQL di XAMPP sudah dinyalakan!
+    )
+)
+
+:: 2. Jalankan Mailpit di jendela command baru
+echo [2/3] Menjalankan Mailpit Server (SMTP: 1025, Web UI: 8025)...
 start "Mailpit Server" cmd /k "title Mailpit Server && mailpit.exe --listen 0.0.0.0:8025 --smtp 0.0.0.0:1025"
 
 :: Beri jeda 1 detik
 timeout /t 1 /nobreak >nul
 
-:: 2. Jalankan Laravel artisan serve di jendela command baru
-echo [2/2] Menjalankan Laravel Server (http://localhost:8000)...
+:: 3. Jalankan Laravel artisan serve di jendela command baru
+echo [3/3] Menjalankan Laravel Server (http://localhost:8000)...
 start "Laravel Server" cmd /k "title Laravel Development Server && php artisan serve --port=8000"
 
 echo.
