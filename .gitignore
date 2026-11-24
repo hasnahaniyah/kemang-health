@@ -20,3 +20,5 @@ yarn-error.log
 /.idea
 /.vscode
 mailpit.exe
+*.pdf
+/resources/views/*script*.blade.php
